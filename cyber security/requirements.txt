@@ -1,0 +1,14 @@
+flask
+opencv-python
+numpy
+pydicom
+pillow
+cryptography
+Werkzeug
+flask-sqlalchemy
+flask-login
+pypdf
+reportlab
+python-docx
+flask-mail
+python-dotenv

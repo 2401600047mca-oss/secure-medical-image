@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Secure Vault - CyberMed Citadel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header style="margin-top: 2rem; margin-bottom: 2rem;">
+            {% if filtered_patient %}
+            <h1><i class="fas fa-folder-open" style="color: var(--accent-color);"></i> {{ filtered_patient.title or ''
+                }} {{ filtered_patient.name }}'s Records</h1>
+            <p style="color: var(--text-secondary);">
+                Patient ID: {{ filtered_patient.id }} • <span style="color: #10b981;"><i
+                        class="fas fa-check-circle"></i> Watermarked</span>
+                <br>
+                <a href="{{ url_for('list_files') }}"
+                    style="color: var(--accent-color); text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem; display: inline-block;">
+                    <i class="fas fa-arrow-left"></i> View All Files
+                </a>
+            </p>
+            {% else %}
+            <h1><i class="fas fa-vault"></i> My Encrypted Vault</h1>
+            <p>Secure repository of your uploaded medical records.</p>
+            {% endif %}
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <div class="table-container"
+            style="background: var(--card-bg); padding: 2rem; border-radius: 16px; border: 1px solid var(--border-color); overflow-x: auto;">
+            {% if files %}
+            <table style="width: 100%; border-collapse: collapse; color: var(--text-primary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 1rem; text-align: left;">Filename (Encrypted)</th>
+                        <th style="padding: 1rem; text-align: left;">Patient (Watermarked)</th>
+                        <th style="padding: 1rem; text-align: left;">Original Name</th>
+                        <th style="padding: 1rem; text-align: left;">Size</th>
+                        <th style="padding: 1rem; text-align: left;">Upload Date</th>
+                        <th style="padding: 1rem; text-align: left;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in files %}
+                    <tr style="border-bottom: 1px solid rgba(148, 163, 184, 0.1);">
+                        <td style="padding: 1rem; font-family: monospace; color: var(--accent-color);">{{ file.filename
+                            }}</td>
+                        <td style="padding: 1rem;">
+                            {% if file.patient %}
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-primary);">{{ file.patient.name }}
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-secondary);">ID: {{ file.patient.id
+                                        }}</div>
+                                </div>
+                                <i class="fas fa-fingerprint" title="Watermarked with Patient Data"
+                                    style="color: var(--accent-color); font-size: 1rem; opacity: 0.8;"></i>
+                            </div>
+                            {% else %}
+                            <span style="color: var(--text-secondary); font-style: italic;">No Patient Linked</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem;">{{ file.original_name }}</td>
+                        <td style="padding: 1rem;">{{ (file.file_size_bytes / 1024)|round(1) }} KB</td>
+                        <td style="padding: 1rem; color: var(--text-secondary);">{{ file.upload_date.strftime('%Y-%m-%d
+                            %H:%M') }}</td>
+                        <td style="padding: 1rem;">
+                            <a href="{{ url_for('download_file', filename=file.filename) }}" class="btn-action"
+                                style="padding: 0.5rem 1rem; font-size: 0.8rem; width: auto; display: inline-block;">
+                                <i class="fas fa-lock-open"></i> Decrypt & View
+                            </a>
+                            <form action="{{ url_for('delete_file', file_id=file.id) }}" method="POST"
+                                style="display:inline-block; margin-left: 0.5rem;"
+                                onsubmit="return confirm('Delete this file permanently?');">
+                                <button type="submit" class="btn-action danger"
+                                    style="padding: 0.5rem 1rem; font-size: 0.8rem; width: auto; background-color: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 3rem;">
+                <i class="fas fa-box-open"
+                    style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
+                <p style="color: var(--text-secondary);">Your vault is empty. Upload confidential files to see them
+                    here.</p>
+                <a href="{{ url_for('upload_file') }}" class="btn-action"
+                    style="display: inline-block; width: auto; margin-top: 1rem;">
+                    Upload New File
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <p style="margin-top: 2rem;"><a href="{{ url_for('index') }}" class="back-link btn-action secondary"
+                style="display: inline-block; width: auto;">← Back to Citadel</a></p>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberMed | Secure Protocol Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --neon-blue: #06b6d4;
+            --neon-green: #10b981;
+            --glass-bg: rgba(7, 16, 27, 0.85);
+            --border-glow: rgba(0, 243, 255, 0.2);
+            --font-mono: 'Share Tech Mono', monospace;
+            --font-sans: 'Outfit', sans-serif;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--bg-deep);
+            color: #f8fafc;
+            font-family: var(--font-sans);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* DIGITAL GRID SYSTEM */
+        #hex-canvas {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0; pointer-events: none;
+        }
+
+        /* ---------------------------------
+           CRT & SCREEN EFFECTS
+        --------------------------------- */
+        .crt-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.05));
+            background-size: 100% 2px, 3px 100%;
+            z-index: 100; pointer-events: none; opacity: 0.3;
+        }
+
+        .scanning-line {
+            width: 100%; height: 5px; background: rgba(6, 182, 212, 0.2);
+            position: fixed; top: -5%; z-index: 101; pointer-events: none;
+            animation: scan 8s linear infinite; opacity: 0.5;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+        @keyframes scan { 0% { top: -5%; } 100% { top: 105%; } }
+
+        /* ---------------------------------
+           HUD INTERFACE
+        --------------------------------- */
+        .hud-top {
+            position: absolute; top: 0; left: 0; width: 100%; height: 60px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 40px; box-sizing: border-box; z-index: 110;
+            background: linear-gradient(180deg, rgba(6, 182, 212, 0.1) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border-glow);
+            font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 2px; color: var(--neon-blue);
+        }
+
+        .hud-bottom {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 40px; box-sizing: border-box; z-index: 110;
+            background: linear-gradient(0deg, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+            border-top: 1px solid rgba(16, 185, 129, 0.2);
+            font-family: var(--font-mono); font-size: 0.75rem; color: var(--neon-green);
+        }
+
+        /* ---------------------------------
+           MAIN TERMINAL CORE
+        --------------------------------- */
+        .portal-wrapper {
+            position: relative; z-index: 50;
+            width: 100%; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 2rem; box-sizing: border-box;
+        }
+
+        .terminal-core {
+            width: 100%; max-width: 1100px;
+            display: flex; align-items: stretch; gap: 40px;
+            animation: fadeInScale 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.9) translateY(30px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        /* Left Console: Branding & System Status */
+        .console-left {
+            flex: 1.2; background: var(--glass-bg);
+            backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--border-glow); border-radius: 30px;
+            padding: 3rem; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        .reactor-aura {
+            position: relative; width: 320px; height: 320px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .reactor-circle {
+            position: absolute; width: 100%; height: 100%;
+            border: 2px solid var(--neon-blue); border-radius: 50%; opacity: 0.15;
+        }
+        .reactor-circle.c1 { border-style: dashed; animation: rotate 30s linear infinite; }
+        .reactor-circle.c2 { width: 85%; height: 85%; border: 1px solid white; opacity: 0.1; animation: rotateR 20s linear infinite; }
+        .reactor-circle.c3 { width: 70%; height: 70%; border: 3px double var(--neon-blue); opacity: 0.4; clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%); animation: rotate 10s linear infinite; }
+
+        @keyframes rotate { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+        @keyframes rotateR { from { transform: rotate(360deg); } to { transform: rotate(0); } }
+
+        .logo-main { width: 200px; z-index: 10; filter: drop-shadow(0 0 25px rgba(6, 182, 212, 0.5)); }
+
+        .title-group { text-align: center; }
+        .title-group h1 { 
+            font-size: 3.5rem; font-weight: 800; margin: 0; letter-spacing: -2px;
+            background: linear-gradient(135deg, #fff 30%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .title-group p { font-family: var(--font-mono); color: var(--neon-blue); letter-spacing: 8px; font-size: 0.8rem; margin-top: 10px; }
+
+        /* Right Console: Command Panel */
+        .console-right {
+            flex: 1; display: flex; flex-direction: column; gap: 20px;
+        }
+
+        .system-log {
+            flex: 0.8; background: rgba(0,0,0,0.4); border: 1px solid var(--border-glow);
+            border-radius: 20px; padding: 1.5rem; font-family: var(--font-mono); font-size: 0.85rem;
+            color: var(--neon-green); line-height: 1.6; position: relative; overflow: hidden;
+        }
+        .system-log::after {
+            content: ''; position: absolute; top: 0; right: 0; width: 4px; height: 100%; background: var(--neon-green); opacity: 0.2;
+        }
+
+        .action-hub {
+            flex: 1.2; display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .cmd-btn {
+            background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px; padding: 1.5rem; display: flex; align-items: center; gap: 20px;
+            text-decoration: none; color: #fff; transition: all 0.3s;
+        }
+        .cmd-btn:hover {
+            background: rgba(6, 182, 212, 0.1); border-color: var(--neon-blue);
+            transform: translateX(10px); box-shadow: 0 0 25px rgba(6, 182, 212, 0.2);
+        }
+
+        .cmd-icon {
+            width: 50px; height: 50px; background: rgba(6, 182, 212, 0.1);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; color: var(--neon-blue); transition: 0.3s;
+        }
+        .cmd-btn:hover .cmd-icon { background: var(--neon-blue); color: #000; box-shadow: 0 0 15px var(--neon-blue); }
+
+        .cmd-meta h3 { margin: 0; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; }
+        .cmd-meta p { margin: 4px 0 0; font-size: 0.8rem; color: #64748b; }
+
+        .auth-ribbon {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), transparent);
+            border-left: 4px solid var(--neon-green); padding: 12px 20px; border-radius: 0 8px 8px 0;
+            font-family: var(--font-mono); font-size: 0.85rem; color: var(--neon-green);
+        }
+
+        /* SIDE DATA STREAM */
+        .side-hud-left { position: absolute; left: 40px; top: 150px; width: 60px; z-index: 120; opacity: 0.4; }
+        .data-bar { width: 4px; background: var(--neon-blue); margin-bottom: 2px; transition: 0.5s; }
+
+    </style>
+</head>
+<body>
+
+    <!-- DIGITAL ATMOSPHERE -->
+    <canvas id="hex-canvas"></canvas>
+    <div class="crt-overlay"></div>
+    <div class="scanning-line"></div>
+
+    <div class="hud-top">
+        <div><i class="fas fa-satellite"></i> SATLINK: UPLINK_STABLE</div>
+        <div style="font-size: 1rem; font-weight: bold; color: white;"># CITADEL_PROTOCOL_ALPHA</div>
+        <div><i class="fas fa-fingerprint"></i> SECURE_NODE: 0xFF92A</div>
+    </div>
+
+    <div class="side-hud-left" id="bars-container">
+        <!-- JS will populate bars -->
+    </div>
+
+    <div class="portal-wrapper">
+        <div class="terminal-core">
+            
+            <!-- LEFT: Identity Hub -->
+            <div class="console-left">
+                <div class="reactor-aura">
+                    <div class="reactor-circle c1"></div>
+                    <div class="reactor-circle c2"></div>
+                    <div class="reactor-circle c3"></div>
+                    <img src="{{ url_for('static', filename='images/official_logo.png') }}" class="logo-main" alt="Med Logo">
+                </div>
+                <div class="title-group">
+                    <h1>CITADEL VAULT</h1>
+                    <p>CRYPTO-MEDICAL ARCHIVE</p>
+                </div>
+            </div>
+
+            <!-- RIGHT: Controls -->
+            <div class="console-right">
+                
+                <div class="system-log" id="sys-log">
+                    <div style="color: white; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; margin-bottom: 8px;">> SYSTEM_INITIALIZATION_LOG</div>
+                    <div id="log-content-stream">
+                        [ 0.001 ] Handshake protocol: SECURE <br>
+                        [ 0.005 ] AES-GCM engine: STANDBY <br>
+                        [ 0.021 ] Node authentication: READY <br>
+                    </div>
+                </div>
+
+                <div class="action-hub">
+                    
+                    {% if current_user.is_authenticated %}
+                        <div class="auth-ribbon">
+                            <i class="fas fa-user-check"></i> SUBJECT: {{ current_user.username|upper }} // NODEAUTHORIZED
+                        </div>
+
+                        {% if current_user.role == 'doctor' %}
+                        <a href="{{ url_for('doctor_dashboard') }}" class="cmd-btn" style="border-color: var(--neon-blue);">
+                            <div class="cmd-icon"><i class="fas fa-user-md"></i></div>
+                            <div class="cmd-meta">
+                                <h3>Launch Terminal</h3>
+                                <p>Enter clinical command center for doctor nodes</p>
+                            </div>
+                        </a>
+                        {% elif current_user.role == 'patient' %}
+                        <a href="{{ url_for('patient_dashboard') }}" class="cmd-btn" style="border-color: var(--neon-blue);">
+                            <div class="cmd-icon"><i class="fas fa-file-medical-alt"></i></div>
+                            <div class="cmd-meta">
+                                <h3>Data Gateway</h3>
+                                <p>Verify and download your encrypted clinical results</p>
+                            </div>
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="cmd-btn" style="border-color: var(--neon-blue);">
+                            <div class="cmd-icon"><i class="fas fa-users-cog"></i></div>
+                            <div class="cmd-meta">
+                                <h3>Admin Console</h3>
+                                <p>System topology and user node administration</p>
+                            </div>
+                        </a>
+                        {% endif %}
+
+                        <a href="{{ url_for('logout') }}" class="cmd-btn" style="border-color: rgba(239, 68, 68, 0.4);">
+                            <div class="cmd-icon" style="color: #ef4444;"><i class="fas fa-unlink"></i></div>
+                            <div class="cmd-meta">
+                                <h3 style="color: #ef4444;">Sever Session</h3>
+                                <p>Wipe all local secure states and disconnect</p>
+                            </div>
+                        </a>
+
+                    {% else %}
+                        
+                        <a href="{{ url_for('login') }}" class="cmd-btn">
+                            <div class="cmd-icon"><i class="fas fa-lock-open"></i></div>
+                            <div class="cmd-meta">
+                                <h3>Identity Uplink</h3>
+                                <p>Enter biometric credentials to synchronize node</p>
+                            </div>
+                        </a>
+
+                        <a href="{{ url_for('verify_watermark') }}" class="cmd-btn">
+                            <div class="cmd-icon"><i class="fas fa-shield-halved"></i></div>
+                            <div class="cmd-meta">
+                                <h3>Integrity Scanner</h3>
+                                <p>Verify LSB watermarks for authenticity auditing</p>
+                            </div>
+                        </a>
+
+                        <div style="margin-top: 15px; padding-left: 10px;">
+                            <span style="color: #64748b; font-size: 0.85rem;">New facility node?</span> 
+                            <a href="{{ url_for('create_account') }}" style="color: var(--neon-blue); text-decoration: none; font-weight: bold; margin-left: 10px;">Enlist Now →</a>
+                        </div>
+
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="hud-bottom">
+        <div id="dynamic-status">> STATUS: SYSTEM_IDLE // HEARTBEAT_STABLE</div>
+        <div>SECURE_MED_CORP &copy; 2026 // ALL DATA ENCRYPTED</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('hex-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        const hexRadius = 38; 
+        const hexagons = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            init();
+        }
+
+        class Hex {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.a = Math.random() * 0.05;
+                this.s = (Math.random() * 0.006) + 0.002;
+                this.v = Math.random() > 0.5 ? 1 : -1;
+            }
+            draw() {
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const ang = Math.PI / 180 * (60 * i);
+                    const hx = this.x + hexRadius * Math.cos(ang);
+                    const hy = this.y + hexRadius * Math.sin(ang);
+                    if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = `rgba(6, 182, 212, ${this.a})`;
+                ctx.stroke();
+            }
+            update() {
+                this.a += this.s * this.v;
+                if (this.a > 0.15 || this.a < 0.01) this.v *= -1;
+            }
+        }
+
+        function init() {
+            hexagons.length = 0;
+            const h = hexRadius * Math.sqrt(3);
+            const w = hexRadius * 2;
+            const side = (3/2) * hexRadius;
+            let q = 0;
+            for (let x = -w; x < width + w; x += side) {
+                let off = (q % 2 === 0) ? 0 : h / 2;
+                for (let y = -h; y < height + h; y += h) {
+                    hexagons.push(new Hex(x, y + off));
+                }
+                q++;
+            }
+        }
+
+        function anim() {
+            ctx.clearRect(0, 0, width, height);
+            hexagons.forEach(h => { h.update(); h.draw(); });
+            requestAnimationFrame(anim);
+        }
+
+        // HUD Decor
+        const container = document.getElementById('bars-container');
+        for(let i=0; i<30; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'data-bar';
+            bar.style.height = Math.random() * 20 + 'px';
+            container.appendChild(bar);
+        }
+        setInterval(() => {
+            Array.from(container.children).forEach(b => {
+                b.style.height = Math.random() * 20 + 'px';
+            });
+        }, 300);
+
+        // System Log Stream
+        const logs = [
+            "> Initializing protocol: AEGIS",
+            "> Synchronizing metadata shifts...",
+            "> Cipher integrity: 100% OK",
+            "> Checking chaotic bits...",
+            "> Awaiting security handshake...",
+            "> Status: NODE_UPLINK_READY"
+        ];
+        let idx = 0;
+        setInterval(() => {
+            const content = document.getElementById('log-content-stream');
+            content.innerHTML += logs[idx] + "<br>";
+            if (content.children.length > 5) {
+                // Actually content is text nodes. Simple innerHTML add.
+            }
+            const logLines = content.innerHTML.split('<br>');
+            if (logLines.length > 8) {
+                content.innerHTML = logLines.slice(logLines.length - 8).join('<br>');
+            }
+            idx = (idx + 1) % logs.length;
+        }, 5000);
+
+        window.addEventListener('resize', resize);
+        resize(); anim();
+    </script>
+</body>
+</html>

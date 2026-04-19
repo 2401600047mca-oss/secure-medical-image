@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Doctor - CyberMed Citadel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Add New Doctor</h1>
+            <p>Register a new medical practitioner in the system.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('add_doctor') }}" method="post" class="form-card">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" name="username" id="username" placeholder="Dr_Smith" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="title">Title</label>
+                <select name="title" id="title"
+                    style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(30, 41, 59, 0.5); color: var(--text-primary);">
+                    <option value="" disabled selected>Select Title</option>
+                    <option value="Dr.">Dr.</option>
+                    <option value="Mr.">Mr.</option>
+                    <option value="Mrs.">Mrs.</option>
+                    <option value="Ms.">Ms.</option>
+                    <option value="Prof.">Prof.</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" name="full_name" id="full_name" placeholder="John Smith" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select name="gender" id="gender" required
+                    style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(30, 41, 59, 0.5); color: var(--text-primary);">
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="contact_info">Contact Number</label>
+                <input type="text" name="contact_info" id="contact_info" placeholder="+1 234 567 8900" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" name="email" id="email" placeholder="doctor@cybermed.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="license_id">Medical License ID</label>
+                <input type="text" name="license_id" id="license_id" placeholder="MED-1234-5678" required>
+            </div>
+
+            <div class="form-group">
+                <label for="specialization">Specialization</label>
+                <input type="text" name="specialization" id="specialization" placeholder="Radiology, Oncology..."
+                    required>
+            </div>
+
+            <button type="submit" class="btn-primary">Add Doctor</button>
+        </form>
+
+        <p><a href="{{ url_for('index') }}" class="back-link">← Back to Dashboard</a></p>
+    </div>
+</body>
+
+</html>

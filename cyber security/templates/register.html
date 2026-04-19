@@ -1,0 +1,100 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Practitioner Registration - CyberMed{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cyber-form {
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 1.5rem;
+    }
+    .cyber-form-full { grid-column: 1 / -1; }
+    .form-group label { display: block; margin-bottom: 0.5rem; color: #94a3b8; font-size: 0.9rem; }
+    .form-group input, .form-group select {
+        width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: #f8fafc; font-family: inherit; font-size: 1rem; box-sizing: border-box;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: #06b6d4; outline: none; box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
+    .section-card { max-width: 900px; margin: 0 auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <div class="header-content">
+        <h1>Add New Doctor</h1>
+        <p style="color: #94a3b8; font-size:1.1rem; margin:0;">Register a new medical practitioner node to the grid.</p>
+    </div>
+</div>
+
+<div class="section-card">
+    <form action="{{ url_for('register') }}" method="post">
+        <div class="cyber-form">
+            <!-- Row 1 -->
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" name="username" id="username" placeholder="Dr_Smith" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" placeholder="Create Secure Password" required>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="form-group">
+                <label for="title">Title</label>
+                <select name="title" id="title">
+                    <option value="" disabled selected>Select Title</option>
+                    <option value="Dr.">Dr.</option>
+                    <option value="Mr.">Mr.</option>
+                    <option value="Mrs.">Mrs.</option>
+                    <option value="Ms.">Ms.</option>
+                    <option value="Prof.">Prof.</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select name="gender" id="gender" required>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" name="full_name" id="full_name" placeholder="John Smith" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contact_info">Contact Number</label>
+                <input type="text" name="contact_info" id="contact_info" placeholder="+1 234 567 8900" required>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" name="email" id="email" placeholder="doctor@cybermed.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="license_id">Medical License ID</label>
+                <input type="text" name="license_id" id="license_id" placeholder="MED-1234-5678" required>
+            </div>
+
+            <!-- Row 5 -->
+            <div class="form-group cyber-form-full">
+                <label for="specialization">Specialization</label>
+                <input type="text" name="specialization" id="specialization" placeholder="Radiology, Oncology, Surgery..." required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 2rem; width: 100%; font-size: 1.1rem; padding: 1rem;">
+            <i class="fas fa-user-md"></i> Create Doctor Account
+        </button>
+    </form>
+</div>
+{% endblock %}

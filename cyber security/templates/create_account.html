@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node Initialization - Secure Medical Vault</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #010409;
+            --neon-blue: #00f3ff;
+            --neon-green: #00ff66;
+            --neon-purple: #b300ff;
+            --dark-glass: rgba(5, 12, 20, 0.7);
+            --border-glow: rgba(179, 0, 255, 0.4);
+            --text-main: #e6edf3;
+            --text-dim: #7d8590;
+            --font-mono: 'Share Tech Mono', monospace;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        body, html {
+            margin: 0; padding: 0; background-color: var(--bg-deep); color: var(--text-main);
+            font-family: var(--font-sans); min-height: 100vh; overflow-x: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        #hex-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+
+        .scanline {
+            width: 100%; height: 100px; background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(179, 0, 255, 0.1) 50%, rgba(0, 0, 0, 0) 100%);
+            position: fixed; bottom: 100%; pointer-events: none; animation: scanline 8s linear infinite; z-index: 10;
+        }
+        @keyframes scanline { 0% { transform: translateY(100vh); } 100% { transform: translateY(-100%); } }
+
+        .crt-overlay {
+            position: fixed; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 10; background-size: 100% 2px, 3px 100%; pointer-events: none; opacity: 0.4;
+        }
+
+        .terminal-container { position: relative; z-index: 20; width: 100%; padding: 2rem; display: flex; justify-content: center; }
+        
+        .glass-panel {
+            background: var(--dark-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glow); border-radius: 4px;
+            box-shadow: 0 0 30px rgba(179, 0, 255, 0.1), inset 0 0 20px rgba(179, 0, 255, 0.05);
+            max-width: 500px; width: 100%; overflow: hidden; position: relative;
+            animation: bootUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes bootUp { 0% { opacity: 0; transform: scale(0.95); filter: blur(5px); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+
+        .panel-header {
+            background: rgba(179, 0, 255, 0.15); border-bottom: 1px solid rgba(179, 0, 255, 0.4);
+            padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        .sys-title { font-family: var(--font-mono); color: var(--neon-purple); font-size: 1rem; text-transform: uppercase; text-shadow: 0 0 10px rgba(179, 0, 255, 0.6); }
+
+        .panel-content { padding: 2.5rem 2rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+        .auth-logo-svg {
+            width: 90px; height: 90px; margin-bottom: 1rem; display: block;
+            animation: badgeFloat 4s infinite ease-in-out; filter: drop-shadow(0 0 15px rgba(179, 0, 255, 0.3));
+        }
+        
+        @keyframes badgeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .main-heading { font-family: var(--font-mono); font-size: 2rem; margin: 0 0 0.5rem 0; color: #fff; text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 20px rgba(255,255,255,0.3); }
+        .sub-text { font-family: var(--font-mono); font-size: 0.9rem; color: var(--neon-purple); margin-bottom: 2rem; }
+
+        .auth-form { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
+        .auth-form .full-wrapper { grid-column: 1 / -1; }
+
+        .form-group label { display: block; font-family: var(--font-mono); color: var(--neon-blue); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.4rem; letter-spacing: 1px; }
+        
+        .form-group input {
+            width: 100%; padding: 0.9rem; background: rgba(0, 243, 255, 0.05); border: 1px solid rgba(0, 243, 255, 0.4);
+            color: var(--neon-green); font-family: var(--font-mono); font-size: 1.1rem; border-radius: 2px;
+            box-sizing: border-box; transition: all 0.3s; outline: none;
+        }
+        
+        .form-group input::placeholder { color: rgba(0, 255, 102, 0.3); }
+        .form-group input:focus { background: rgba(179, 0, 255, 0.1); border-color: var(--neon-purple); box-shadow: 0 0 15px rgba(179, 0, 255, 0.3); }
+
+        .cyber-btn {
+            background: rgba(179, 0, 255, 0.1); border: 1px solid rgba(179, 0, 255, 0.4);
+            color: var(--neon-purple); font-family: var(--font-mono); font-size: 1.2rem;
+            padding: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.3s; width: 100%; margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .cyber-btn:hover {
+            background: rgba(179, 0, 255, 0.2); box-shadow: 0 0 25px rgba(179, 0, 255, 0.4); text-shadow: 0 0 8px var(--neon-purple); transform: translateY(-2px); border-color: var(--neon-purple);
+        }
+
+        .auth-links { margin-top: 1.5rem; font-family: var(--font-mono); font-size: 0.85rem; text-align: center; width: 100%; }
+        .auth-links a { color: var(--text-dim); text-decoration: none; transition: 0.3s; }
+        .auth-links a:hover { color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue); }
+
+        .flashes { list-style: none; padding: 0; margin-top: 1rem; width: 100%; grid-column: 1 / -1; }
+        .flashes li { background: rgba(179, 0, 255, 0.1); border-left: 4px solid var(--neon-purple); color: var(--neon-purple); padding: 10px; font-family: var(--font-mono); text-align: left; font-size: 0.9rem; margin-bottom: 0.5rem; text-shadow: 0 0 5px rgba(179, 0, 255, 0.5); }
+    </style>
+</head>
+<body>
+    <canvas id="hex-canvas"></canvas>
+    <div class="crt-overlay"></div>
+    <div class="scanline"></div>
+
+    <div class="terminal-container">
+        <div class="glass-panel">
+            <div class="panel-header">
+                <div class="sys-title"><i class="fas fa-network-wired"></i> NODE INITIALIZATION</div>
+            </div>
+
+            <div class="panel-content">
+                <!-- Official High-Tech Medical Crest -->
+                <div class="logo-container" style="position: relative; width: 160px; height: 160px; margin: 0 auto 1.5rem auto; display: flex; justify-content: center; align-items: center;">
+                    <style>
+                        .official-crest {
+                            width: 100%;
+                            height: 100%;
+                            object-fit: contain;
+                            animation: badgeFloat 4s infinite ease-in-out;
+                            filter: drop-shadow(0 0 10px rgba(179, 0, 255, 0.4)) drop-shadow(0 0 25px rgba(179, 0, 255, 0.15));
+                        }
+                        /* Subtle hologram scanner line over the logo */
+                        .logo-container::after {
+                            content: '';
+                            position: absolute;
+                            top: 0; left: 0; width: 100%; height: 100%;
+                            background: linear-gradient(180deg, transparent 0%, rgba(179, 0, 255, 0.5) 50%, transparent 100%);
+                            background-size: 100% 200%;
+                            animation: logo-scan 4s linear infinite;
+                            pointer-events: none;
+                            mix-blend-mode: overlay;
+                            opacity: 0.6;
+                            border-radius: 50%;
+                        }
+                        @keyframes logo-scan {
+                            0% { background-position: 0% -200%; }
+                            100% { background-position: 0% 200%; }
+                        }
+                    </style>
+                    <img src="{{ url_for('static', filename='images/official_logo.png') }}" alt="Government General Hospital" class="official-crest">
+                </div>
+
+                <h1 class="main-heading">Create Account</h1>
+                <div class="sub-text">> Register new entity into the secure grid</div>
+
+                <form method="POST" action="{{ url_for('create_account') }}" class="auth-form">
+                    <div class="form-group full-wrapper">
+                        <label for="username">IDENTIFIER (Username)</label>
+                        <input type="text" name="username" placeholder="user_neo" required autocomplete="off">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">SECURE PHRASE</label>
+                        <input type="password" name="password" placeholder="••••••••" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">CONTACT COMMS (Email)</label>
+                        <input type="email" name="email" placeholder="user@grid.net" required autocomplete="off">
+                    </div>
+
+                    <div class="form-group full-wrapper">
+                        <label for="full_name">ENTITY NAME (Full Name)</label>
+                        <input type="text" name="full_name" placeholder="John Doe" required autocomplete="off">
+                    </div>
+                    
+                    <div class="full-wrapper">
+                        <button type="submit" class="cyber-btn">
+                            <i class="fas fa-plug"></i> INITIALIZE NODE
+                        </button>
+                    </div>
+                    
+                    {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                    <ul class="flashes">
+                        {% for message in messages %}
+                        <li>> SYS_MSG: {{ message }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    {% endwith %}
+                </form>
+
+                <div class="auth-links">
+                    <a href="{{ url_for('login') }}">[ ABORT : RETURN TO GATE ]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Background Script: Hexagonal Matrix -->
+    <script>
+        const canvas = document.getElementById('hex-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        const hexRadius = 35; 
+        const hexHeight = hexRadius * Math.sqrt(3);
+        const hexWidth = hexRadius * 2;
+        const hexSide = (3/2) * hexRadius;
+        let hexagons = [];
+        let mouseX = -1000, mouseY = -1000;
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+        window.addEventListener('mouseout', () => { mouseX = -1000; mouseY = -1000; });
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initHexagons();
+        }
+
+        class Hexagon {
+            constructor(x, y, r, q) {
+                this.x = x; this.y = y; this.r = r; this.q = q; 
+                this.baseAlpha = (Math.random() * 0.05) + 0.01;
+                this.alpha = this.baseAlpha; this.pulseSpeed = (Math.random() * 0.015) + 0.005;
+                this.pulseDir = Math.random() > 0.5 ? 1 : -1;
+            }
+            draw() {
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const angle_rad = Math.PI / 180 * (60 * i);
+                    const hx = this.x + hexRadius * Math.cos(angle_rad);
+                    const hy = this.y + hexRadius * Math.sin(angle_rad);
+                    if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+                }
+                ctx.closePath();
+                const dist = Math.sqrt(Math.pow(mouseX - this.x, 2) + Math.pow(mouseY - this.y, 2));
+                if (dist < 250) {
+                    const glow = 1 - (dist / 250);
+                    ctx.strokeStyle = `rgba(179, 0, 255, ${glow * 0.8})`; // Purple glow
+                    ctx.fillStyle = `rgba(179, 0, 255, ${glow * 0.1})`
+                    ctx.lineWidth = 2;
+                } else {
+                    ctx.strokeStyle = `rgba(0, 243, 255, ${this.alpha * 0.5})`; // Keep ambient grid blue
+                    ctx.fillStyle = 'transparent';
+                    ctx.lineWidth = 1;
+                }
+                ctx.fill(); ctx.stroke();
+            }
+            update() {
+                this.alpha += this.pulseSpeed * this.pulseDir;
+                if (this.alpha > 0.1 || this.alpha < 0.01) this.pulseDir *= -1;
+            }
+        }
+
+        function initHexagons() {
+            hexagons = []; let q = 0;
+            for (let x = -hexWidth; x < width + hexWidth; x += hexSide) {
+                let r = 0; let yOffset = (q % 2 === 0) ? 0 : hexHeight / 2;
+                for (let y = -hexHeight; y < height + hexHeight; y += hexHeight) {
+                    hexagons.push(new Hexagon(x, y + yOffset, r, q)); r++;
+                }
+                q++;
+            }
+        }
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < hexagons.length; i++) { hexagons[i].update(); hexagons[i].draw(); }
+            requestAnimationFrame(animate);
+        }
+        resizeCanvas(); animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - CyberMed Citadel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container" style="max-width: 400px; margin: 4rem auto; background: var(--card-bg); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
+        <h2 style="color: var(--text-primary); margin-bottom: 1rem;">Security Verification</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Please enter the OTP sent to your email to perform the secure action.</p>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flashes" style="list-style: none; padding: 0; margin-bottom: 1.5rem;">
+                {% for message in messages %}
+                    <li style="padding: 0.8rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.9rem; background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2);">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('verify_record_otp', patient_id=patient.id) }}" method="POST" style="text-align: left;">
+            <div style="margin-bottom: 1.5rem;">
+                <label for="otp" style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">One-Time Password (OTP)</label>
+                <input type="text" id="otp" name="otp" required autocomplete="off" placeholder="Enter 6-digit OTP"
+                    style="width: 100%; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: #0f172a; color: var(--text-primary); font-family: inherit; box-sizing: border-box;">
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 0.8rem; font-size: 1rem;">Verify & Send Mail</button>
+        </form>
+        <p style="margin-top: 1.5rem;">
+            <a href="{{ url_for('list_patients') }}" class="back-link btn-action secondary" style="display: inline-block; width: auto; text-decoration: none;">Cancel</a>
+        </p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Directory - CyberMed Citadel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header style="margin-top: 2rem; margin-bottom: 2rem;">
+            <h1>Practitioner Directory</h1>
+            <p>Registered medical professionals.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <div class="search-container"
+            style="margin-bottom: 2rem; background: var(--card-bg); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+            <form action="{{ url_for('list_doctors') }}" method="GET"
+                style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                <div style="flex-grow: 1; display: flex; gap: 1rem; align-items: center;">
+                    <i class="fas fa-search" style="color: var(--accent-color); font-size: 1.2rem;"></i>
+                    <input type="text" name="q" placeholder="Search by Name or Specialty..."
+                        value="{{ search_query or '' }}"
+                        style="flex: 1; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: #0f172a; color: var(--text-primary); font-family: inherit; width: 100%;">
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn-primary" style="white-space: nowrap; padding: 0.8rem 1.5rem;">
+                        Search
+                    </button>
+                    {% if search_query %}
+                    <a href="{{ url_for('list_doctors') }}" class="btn-action secondary"
+                        style="display: flex; align-items: center; padding: 0.8rem 1.5rem; width: auto; font-size: 0.95rem;">
+                        Clear
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="table-container"
+            style="background: var(--card-bg); padding: 2rem; border-radius: 16px; border: 1px solid var(--border-color); overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: var(--text-primary);">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 1rem; text-align: left;">S.No</th>
+                        <th style="padding: 1rem; text-align: left;">Name</th>
+                        <th style="padding: 1rem; text-align: left;">Gender</th>
+                        <th style="padding: 1rem; text-align: left;">Contact</th>
+                        <th style="padding: 1rem; text-align: left;">Email</th>
+                        <th style="padding: 1rem; text-align: left;">License ID</th>
+                        <th style="padding: 1rem; text-align: left;">Specialization</th>
+                        <th style="padding: 1rem; text-align: left;">Username</th>
+                        <th style="padding: 1rem; text-align: left;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                    <tr style="border-bottom: 1px solid rgba(148, 163, 184, 0.1);">
+                        <td style="padding: 1rem;">{{ loop.index }}</td>
+                        <td style="padding: 1rem; font-weight: 600;">{{ doctor.title or '' }} {{ doctor.full_name }}
+                        </td>
+                        <td style="padding: 1rem;">{{ doctor.gender }}</td>
+                        <td style="padding: 1rem;">{{ doctor.contact_info }}</td>
+                        <td style="padding: 1rem;">{{ doctor.email }}</td>
+                        <td style="padding: 1rem;">{{ doctor.license_id }}</td>
+                        <td style="padding: 1rem;">{{ doctor.specialization }}</td>
+                        <td style="padding: 1rem;">{{ doctor.username }}</td>
+                        <td style="padding: 1rem;">
+                            <a href="{{ url_for('edit_doctor', doctor_id=doctor.id) }}" class="btn-action secondary"
+                                style="padding: 0.5rem 1rem; font-size: 0.8rem; width: auto; display: inline-block;">Edit</a>
+
+                            {% if doctor.id != current_user.id %}
+                            <form action="{{ url_for('delete_doctor', doctor_id=doctor.id) }}" method="POST"
+                                style="display:inline;"
+                                onsubmit="return confirm('Are you sure you want to delete Dr. {{ doctor.full_name }}?');">
+                                <button type="submit" class="btn-action danger"
+                                    style="padding: 0.5rem 1rem; font-size: 0.8rem; width: auto; margin-left: 0.5rem; background-color: #ef4444; color: white; border: none; cursor: pointer; border-radius: 6px;">Delete</button>
+                            </form>
+                            {% else %}
+                            <span
+                                style="font-size: 0.8rem; color: var(--text-secondary); margin-left: 0.5rem;">(You)</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-secondary);">No
+                            practitioners found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p style="margin-top: 2rem;"><a href="{{ url_for('index') }}" class="back-link btn-action secondary"
+                style="display: inline-block; width: auto;">← Back to Citadel</a></p>
+    </div>
+</body>
+
+</html>

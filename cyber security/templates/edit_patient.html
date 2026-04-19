@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Patient - CyberMed Citadel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Edit Patient Record</h1>
+            <p>Update patient information securely.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('edit_patient', patient_id=patient.id) }}" method="post" class="form-card">
+            <div class="form-group">
+                <label>Patient ID</label>
+                <input type="text" value="{{ patient.id }}" disabled
+                    style="background: rgba(15, 23, 42, 0.5); border-color: var(--border-color); color: var(--text-secondary); cursor: not-allowed; width: 100%; padding: 0.8rem; border-radius: 8px;">
+            </div>
+
+            <div class="form-group">
+                <label for="title">Title</label>
+                <select name="title" id="title"
+                    style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(30, 41, 59, 0.5); color: var(--text-primary);">
+                    <option value="" disabled selected>Select Title</option>
+                    <option value="Mr." {% if patient.title=='Mr.' %}selected{% endif %}>Mr.</option>
+                    <option value="Mrs." {% if patient.title=='Mrs.' %}selected{% endif %}>Mrs.</option>
+                    <option value="Ms." {% if patient.title=='Ms.' %}selected{% endif %}>Ms.</option>
+                    <option value="Dr." {% if patient.title=='Dr.' %}selected{% endif %}>Dr.</option>
+                    <option value="Miss" {% if patient.title=='Miss' %}selected{% endif %}>Miss</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" name="name" id="name" value="{{ patient.name }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="dob">Date of Birth</label>
+                <input type="date" name="dob" id="dob" value="{{ patient.dob }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <div class="radio-group" style="display: flex; gap: 15px; margin-top: 5px;">
+                    <label style="font-weight: normal;">
+                        <input type="radio" name="gender" value="Male" {% if patient.gender=='Male' %}checked{% endif %}
+                            required> Male
+                    </label>
+                    <label style="font-weight: normal;">
+                        <input type="radio" name="gender" value="Female" {% if patient.gender=='Female' %}checked{%
+                            endif %}> Female
+                    </label>
+                    <label style="font-weight: normal;">
+                        <input type="radio" name="gender" value="Other" {% if patient.gender=='Other' %}checked{% endif
+                            %}> Other
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact_info">Contact Info (Phone/Email)</label>
+                <input type="text" name="contact_info" id="contact_info" value="{{ patient.contact_info }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="medical_history">Medical History (Brief)</label>
+                <textarea name="medical_history" id="medical_history" rows="3">{{ patient.medical_history }}</textarea>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn-primary">Update Record</button>
+
+                <button type="button" class="btn-action danger"
+                    onclick="if(confirm('Are you sure you want to delete this patient? This action cannot be undone.')) { document.getElementById('delete-form-{{ patient.id }}').submit(); }"
+                    style="background-color: #ef4444; color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                    <i class="fas fa-trash-alt"></i> Delete Patient
+                </button>
+            </div>
+        </form>
+
+        <form id="delete-form-{{ patient.id }}" action="{{ url_for('delete_patient', patient_id=patient.id) }}"
+            method="POST" style="display: none;">
+        </form>
+
+        <div class="records-section" style="margin-top: 3rem;">
+            <header style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <h2>Medical Records & Files</h2>
+                <a href="{{ url_for('upload_file', patient_id=patient.id) }}" class="btn-primary"
+                    style="width: auto; padding: 0.8rem 1.5rem; text-decoration: none;">
+                    <i class="fas fa-plus"></i> Upload Record
+                </a>
+            </header>
+
+            <div class="table-container"
+                style="background: var(--card-bg); padding: 2rem; border-radius: 16px; border: 1px solid var(--border-color); overflow-x: auto;">
+                {% if patient.files %}
+                <table style="width: 100%; border-collapse: collapse; color: var(--text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <th style="padding: 1rem; text-align: left;">Filename</th>
+                            <th style="padding: 1rem; text-align: left;">Uploaded</th>
+                            <th style="padding: 1rem; text-align: left;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for file in patient.files %}
+                        <tr style="border-bottom: 1px solid rgba(148, 163, 184, 0.1);">
+                            <td style="padding: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-file-medical" style="color: var(--accent-color);"></i>
+                                    {{ file.original_name }}
+                                </div>
+                            </td>
+                            <td style="padding: 1rem; color: var(--text-secondary);">{{
+                                file.upload_date.strftime('%Y-%m-%d') }}</td>
+                            <td style="padding: 1rem;">
+                                <a href="{{ url_for('download_file', filename=file.filename) }}"
+                                    class="btn-action secondary"
+                                    style="padding: 0.5rem 1rem; font-size: 0.8rem; width: auto; display: inline-flex; align-items: center; gap: 0.3rem;">
+                                    <i class="fas fa-lock-open"></i> Decrypt
+                                </a>
+                                <form action="{{ url_for('delete_file', file_id=file.id) }}" method="POST"
+                                    style="display:inline-block; margin-left: 0.5rem;"
+                                    onsubmit="return confirm('Delete this file permanently?');">
+                                    <button type="submit" class="btn-action danger"
+                                        style="padding: 0.5rem 1rem; font-size: 0.8rem; width: auto; background-color: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 2rem;">
+                    <i class="fas fa-folder-open"
+                        style="font-size: 2rem; color: var(--text-secondary); margin-bottom: 1rem; opacity: 0.5;"></i>
+                    <p style="color: var(--text-secondary);">No medical records uploaded for this patient yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <p><a href="{{ url_for('list_patients') }}" class="back-link">← Back to Patient List</a></p>
+    </div>
+</body>
+
+</html>

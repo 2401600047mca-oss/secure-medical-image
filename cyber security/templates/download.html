@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Retrieval - CyberMed</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #020617;
+            color: #f8fafc;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* DIGITAL BACKGROUND */
+        #hex-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0; pointer-events: none;
+        }
+        .scanline {
+            width: 100%; height: 100px;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(0, 243, 255, 0.05) 50%, rgba(0, 0, 0, 0) 100%);
+            position: fixed; bottom: 100%; pointer-events: none;
+            animation: scanline 10s linear infinite; z-index: 10;
+        }
+        @keyframes scanline { 0% { transform: translateY(100vh); } 100% { transform: translateY(-100%); } }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            position: relative;
+            z-index: 20;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        header { text-align: center; margin-bottom: 2.5rem; }
+        header img { width: 80px; filter: drop-shadow(0 0 15px rgba(6, 182, 212, 0.5)); margin-bottom: 1rem; }
+        header h1 { 
+            font-family: 'Outfit', sans-serif; font-size: 2.5rem; margin: 0;
+            background: linear-gradient(135deg, #67e8f9 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header p { color: #94a3b8; font-size: 1.1rem; margin-top: 0.5rem; }
+
+        .retrieval-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 28px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7), 0 0 30px rgba(6, 182, 212, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .retrieval-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #06b6d4, transparent);
+        }
+
+        .file-info {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            border-left: 3px solid #06b6d4;
+        }
+        .file-info label { color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 0.5rem; }
+        .file-info strong { color: #f8fafc; font-family: monospace; word-break: break-all; font-size: 0.95rem; }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.75rem; color: #cbd5e1; font-weight: 500; font-size: 0.9rem; }
+        
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: #64748b; }
+        
+        input {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem 1rem 1rem 3.5rem;
+            color: #fff;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #06b6d4;
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.1);
+        }
+
+        .btn-decrypt {
+            width: 100%;
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+        .btn-decrypt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(6, 182, 212, 0.5);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 2rem;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        .back-link:hover { color: #22d3ee; }
+
+        .status-badge {
+            display: flex; align-items: center; gap: 8px; justify-content: center;
+            font-size: 0.8rem; color: #34d399; margin-bottom: 2rem;
+            background: rgba(52, 211, 153, 0.1); padding: 0.5rem; border-radius: 50px;
+        }
+        .status-pulse {
+            width: 8px; height: 8px; background: #34d399; border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            display: flex; align-items: center; gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <canvas id="hex-canvas"></canvas>
+
+    <div class="container">
+        <header>
+            <img src="{{ url_for('static', filename='images/official_logo.png') }}" alt="Logo">
+            <h1>Safe Retrieval</h1>
+            <p>Access your securely stored medical assets</p>
+        </header>
+
+        <div class="retrieval-card">
+            <div class="status-badge">
+                <div class="status-pulse"></div>
+                SECURE DECRYPTION TUNNEL READY
+            </div>
+
+            <div class="file-info">
+                <label>Encrypted Resource ID</label>
+                <strong>{{ filename }}</strong>
+            </div>
+
+            <form action="{{ url_for('retrieve_file') }}" method="post">
+                <input type="hidden" name="filename" value="{{ filename }}">
+
+                <div class="form-group">
+                    <label for="secret_key">Authentication Key</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-key"></i>
+                        <input type="password" name="secret_key" id="secret_key" required 
+                               placeholder="Enter 16-character decryption key">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-decrypt">
+                    <i class="fas fa-unlock-alt"></i> Decrypt & Access
+                </button>
+            </form>
+
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i> {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <a href="{{ url_for('index') }}" class="back-link">
+            <i class="fas fa-arrow-left"></i> RETURN TO MAIN TERMINAL
+        </a>
+    </div>
+
+    <!-- Background Script: Hexagonal Matrix -->
+    <script>
+        const canvas = document.getElementById('hex-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        const hexRadius = 40; 
+        const hexHeight = hexRadius * Math.sqrt(3);
+        const hexWidth = hexRadius * 2;
+        const hexSide = (3/2) * hexRadius;
+        let hexagons = [];
+
+        window.addEventListener('resize', resizeCanvas);
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initHexagons();
+        }
+
+        class Hexagon {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.alpha = (Math.random() * 0.05) + 0.01;
+                this.pulseSpeed = (Math.random() * 0.01) + 0.005;
+                this.pulseDir = 1;
+            }
+            draw() {
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const angle_rad = Math.PI / 180 * (60 * i);
+                    const hx = this.x + hexRadius * Math.cos(angle_rad);
+                    const hy = this.y + hexRadius * Math.sin(angle_rad);
+                    if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = `rgba(0, 243, 255, ${this.alpha})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            update() {
+                this.alpha += this.pulseSpeed * this.pulseDir;
+                if (this.alpha > 0.08 || this.alpha < 0.01) this.pulseDir *= -1;
+            }
+        }
+
+        function initHexagons() {
+            hexagons = []; let q = 0;
+            for (let x = -hexWidth; x < width + hexWidth; x += hexSide) {
+                let yOffset = (q % 2 === 0) ? 0 : hexHeight / 2;
+                for (let y = -hexHeight; y < height + hexHeight; y += hexHeight) {
+                    hexagons.push(new Hexagon(x, y + yOffset));
+                }
+                q++;
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            hexagons.forEach(h => { h.update(); h.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        resizeCanvas(); animate();
+    </script>
+</body>
+</html>

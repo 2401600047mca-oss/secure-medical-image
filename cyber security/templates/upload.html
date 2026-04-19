@@ -1,0 +1,64 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Secure Upload - CyberMed{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cyber-form {
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 1.5rem;
+    }
+    .cyber-form-full { grid-column: 1 / -1; }
+    .form-group { margin-bottom: 0.5rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; color: #94a3b8; font-size: 0.9rem; }
+    .form-group input, .form-group select {
+        width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: #f8fafc; font-family: inherit; font-size: 1rem; box-sizing: border-box;
+    }
+    .form-group input[type="file"] { padding: 0.6rem; }
+    .form-group input:focus, .form-group select:focus { border-color: #06b6d4; outline: none; box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
+    .section-card { max-width: 800px; margin: 0 auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <div class="header-content">
+        <h1>Secure Upload</h1>
+        <p style="color: #94a3b8; font-size:1.1rem; margin:0;">Upload and encrypt patient records.</p>
+    </div>
+</div>
+
+<div class="section-card">
+    <form action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data">
+        <div class="cyber-form">
+            <!-- Row 1 -->
+            <div class="form-group">
+                <label for="image">Select Medical Record (Image/PDF/DOC)</label>
+                <input type="file" name="image" id="image" accept="image/*,.pdf,.doc,.docx" required>
+            </div>
+
+            <div class="form-group">
+                <label for="patient_id">Select Patient Record</label>
+                <select name="patient_id" id="patient_id" required>
+                    <option value="" disabled selected>Select a Patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}" {% if preselected_patient_id and preselected_patient_id|int==patient.id %}selected{% endif %}>
+                        {{ patient.name }} (ID: {{ patient.id }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Row 2 (Full width for key usually, or paired with something) -->
+            <div class="form-group cyber-form-full">
+                <label for="secret_key">Encryption 32 Bytes Key (Password)</label>
+                <input type="password" name="secret_key" id="secret_key" placeholder="Enter a strong key" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 2rem; width: 100%; font-size: 1.1rem; padding: 1rem;">
+            <i class="fas fa-lock"></i> Secure & Upload
+        </button>
+    </form>
+</div>
+{% endblock %}

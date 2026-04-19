@@ -1,0 +1,47 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Verify Watermark - CyberMed{% endblock %}
+
+{% block extra_css %}
+<style>
+    .section-card { max-width: 800px; margin: 0 auto; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(20px); border: 1px solid rgba(0, 243, 255, 0.2); }
+    .form-group label { color: #06b6d4; font-family: 'Share Tech Mono', monospace; text-transform: uppercase; letter-spacing: 1px; }
+    .form-group input { background: rgba(6, 182, 212, 0.05); border-color: rgba(6, 182, 212, 0.2); font-family: 'Share Tech Mono', monospace; }
+    .neon-border { position: relative; }
+    .neon-border::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px; background: #06b6d4; transition: 0.3s; }
+    .form-group input:focus + .neon-border::after { width: 100%; }
+    .verification-hub { position: relative; padding: 2rem; }
+    .scanner-light { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: rgba(0, 243, 255, 0.5); box-shadow: 0 0 15px #00f3ff; animation: scanY 4s linear infinite; pointer-events: none; opacity: 0; }
+    form:hover .scanner-light { opacity: 0.8; }
+    @keyframes scanY { 0% { top: 0; } 100% { top: 100%; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header-flex">
+    <div class="header-content">
+        <h1>Reveal Hidden Watermark</h1>
+        <p style="color: #94a3b8; font-size:1.1rem; margin:0;">Upload a decrypted medical image to extract and view the invisible patient details.</p>
+    </div>
+</div>
+
+<div class="section-card">
+    <form action="{{ url_for('verify_watermark') }}" method="post" enctype="multipart/form-data">
+        <div class="cyber-form">
+            <!-- Row 1 -->
+            <div class="form-group">
+                <label for="image">Upload Decrypted File</label>
+                <input type="file" name="image" id="image" required accept="image/*,.pdf,.doc,.docx">
+            </div>
+
+            <div class="form-group">
+                <label for="secret_key">Secret Key (if used)</label>
+                <input type="password" name="secret_key" id="secret_key" placeholder="Key for decryption">
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 2rem; width: 100%; font-size: 1.1rem; padding: 1rem;">
+            <i class="fas fa-search"></i> Verify & Extract
+        </button>
+    </form>
+</div>
+{% endblock %}

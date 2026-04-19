@@ -1,0 +1,11 @@
+{
+    "executionEnvironments": [
+        {
+            "root": ".",
+            "extraPaths": [
+                "C:/Users/kumar/AppData/Local/Programs/Python/Python314/Lib/site-packages",
+                "."
+            ]
+        }
+    ]
+}
